@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Quitt — Rechnungen für Selbstständige</title>
+  <meta name="description" content="§14 UStG konforme Rechnungen in Sekunden. Für Selbstständige die keine Zeit für Buchhaltungssoftware haben."/>
+  <meta property="og:title"       content="Quitt"/>
+  <meta property="og:description" content="Rechnungen schreiben ohne Stress. §14 UStG. E-Rechnung 2027."/>
+  <meta property="og:type"        content="website"/>
+  <meta name="theme-color"        content="#0F0F0E"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Geist:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --black:  #0F0F0E;
+      --near:   #1C1C1A;
+      --mid:    #4A4A46;
+      --faint:  #9A9A94;
+      --rule:   #E8E6E0;
+      --paper:  #F9F7F3;
+      --warm:   #F2EFE8;
+      --white:  #FFFFFF;
+      --green:  #1F5C3E;
+      --green-l:#E8F4EE;
+      --blue:   #1E3A7A;
+      --serif:  'Lora', Georgia, serif;
+      --sans:   'Geist', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--white);
+      color: var(--black);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Nav ─── */
+    nav {
+      padding: 20px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .wordmark {
+      font-family: var(--serif); font-size: 22px; font-weight: 600;
+      letter-spacing: -0.02em; color: var(--black);
+      text-decoration: none; display: flex; align-items: center; gap: 10px;
+    }
+    .wordmark-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); display: inline-block;
+    }
+    .nav-right { display: flex; align-items: center; gap: 28px; }
+    .nav-link { font-size: 14px; color: var(--mid); text-decoration: none; font-weight: 400; }
+    .nav-link:hover { color: var(--black); }
+    .nav-cta {
+      font-size: 14px; font-weight: 500; color: var(--white);
+      background: var(--black); padding: 8px 20px; border-radius: 6px;
+      text-decoration: none; letter-spacing: -0.01em;
+    }
+    .nav-cta:hover { background: var(--near); }
+
+    /* ─── Hero ─── */
+    .hero {
+      padding: 80px 40px 0;
+      max-width: 1160px; margin: 0 auto;
+    }
+    .hero-top {
+      display: grid; grid-template-columns: 1fr 380px; gap: 80px;
+      align-items: end; padding-bottom: 48px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .hero-h1 {
+      font-family: var(--serif);
+      font-size: clamp(52px, 7vw, 96px);
+      line-height: 0.95; letter-spacing: -0.03em;
+      font-weight: 600;
+    }
+    .hero-h1 em { font-style: italic; color: var(--green); }
+    .hero-aside {
+      padding-bottom: 8px;
+    }
+    .hero-aside p {
+      font-size: 16px; color: var(--mid); line-height: 1.75;
+      margin-bottom: 28px; font-weight: 300;
+    }
+    .hero-cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-fill {
+      padding: 11px 24px; background: var(--black); color: var(--white);
+      border-radius: 6px; font-size: 14px; font-weight: 500;
+      text-decoration: none; display: inline-block; letter-spacing: -0.01em;
+      transition: background .15s;
+    }
+    .btn-fill:hover { background: var(--near); }
+    .btn-ghost {
+      padding: 11px 24px; background: transparent; color: var(--black);
+      border: 1px solid var(--rule); border-radius: 6px; font-size: 14px;
+      font-weight: 400; text-decoration: none; display: inline-block;
+      transition: border-color .15s;
+    }
+    .btn-ghost:hover { border-color: var(--mid); }
+    .hero-bottom {
+      padding: 32px 0 0;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .hero-meta { font-size: 12px; color: var(--faint); letter-spacing: .02em; }
+    .hero-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px; font-weight: 500; padding: 4px 10px;
+      border: 1px solid var(--rule); border-radius: 4px; color: var(--mid);
+      letter-spacing: .01em;
+    }
+
+    /* ─── Statement ─── */
+    .statement {
+      background: var(--black); color: var(--white);
+      padding: 80px 40px;
+    }
+    .statement-inner { max-width: 1160px; margin: 0 auto; }
+    .statement-text {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 52px);
+      line-height: 1.2; letter-spacing: -0.02em;
+      font-weight: 400; max-width: 820px;
+    }
+    .statement-text em { font-style: italic; color: rgba(255,255,255,.45); }
+    .statement-foot {
+      margin-top: 48px; padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,.1);
+      display: flex; gap: 48px; flex-wrap: wrap;
+    }
+    .stat { }
+    .stat-n {
+      font-family: var(--serif); font-size: 40px; line-height: 1;
+      letter-spacing: -0.03em; margin-bottom: 4px;
+    }
+    .stat-l { font-size: 13px; color: rgba(255,255,255,.4); font-weight: 300; }
+
+    /* ─── Three columns ─── */
+    .columns {
+      max-width: 1160px; margin: 0 auto;
+      padding: 80px 40px;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 0; border-bottom: 1px solid var(--rule);
+    }
+    .col {
+      padding: 0 40px 0 0; border-right: 1px solid var(--rule);
+      margin-right: 40px;
+    }
+    .col:last-child { border-right: none; margin-right: 0; padding-right: 0; }
+    .col-num {
+      font-family: var(--serif); font-size: 13px; color: var(--faint);
+      margin-bottom: 20px; font-style: italic;
+    }
+    .col h3 {
+      font-family: var(--serif); font-size: 22px;
+      letter-spacing: -0.01em; margin-bottom: 12px; font-weight: 600;
+    }
+    .col p { font-size: 14px; color: var(--mid); line-height: 1.75; font-weight: 300; }
+    .col-flag {
+      display: inline-block; margin-top: 16px; font-size: 11px; font-weight: 500;
+      padding: 3px 9px; border-radius: 3px; letter-spacing: .04em; text-transform: uppercase;
+    }
+
+    /* ─── Law strip ─── */
+    .law-strip {
+      background: var(--paper);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .law-strip-inner {
+      max-width: 1160px; margin: 0 auto;
+      padding: 56px 40px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+      align-items: center;
+    }
+    .law-h {
+      font-family: var(--serif); font-size: 14px; font-style: italic;
+      color: var(--faint); margin-bottom: 16px;
+    }
+    .law-title {
+      font-family: var(--serif); font-size: clamp(28px, 3.5vw, 42px);
+      line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 20px;
+    }
+    .law-body { font-size: 15px; color: var(--mid); line-height: 1.8; font-weight: 300; }
+    .law-items { display: flex; flex-direction: column; gap: 0; }
+    .law-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 14px 0; border-bottom: 1px solid var(--rule);
+      font-size: 14px;
+    }
+    .law-row:first-child { border-top: 1px solid var(--rule); }
+    .law-row-label { color: var(--mid); font-weight: 300; }
+    .law-row-val { font-family: var(--serif); font-weight: 600; font-size: 15px; }
+    .law-row-val.green { color: var(--green); }
+
+    /* ─── Pricing ─── */
+    .pricing {
+      max-width: 1160px; margin: 0 auto;
+      padding: 80px 40px;
+    }
+    .pricing-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 48px; padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .pricing-h {
+      font-family: var(--serif); font-size: 36px;
+      letter-spacing: -0.02em; font-weight: 600;
+    }
+    .pricing-note { font-size: 13px; color: var(--faint); max-width: 280px; text-align: right; line-height: 1.6; }
+    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+    .plan {
+      background: var(--white); padding: 32px 28px;
+      transition: background .2s;
+    }
+    .plan:hover { background: var(--paper); }
+    .plan.mid { background: var(--black); }
+    .plan.mid:hover { background: var(--near); }
+    .plan-label { font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 24px; }
+    .plan.mid .plan-label { color: rgba(255,255,255,.35); }
+    .plan-price-row { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+    .plan-currency { font-family: var(--serif); font-size: 20px; color: var(--mid); }
+    .plan.mid .plan-currency { color: rgba(255,255,255,.45); }
+    .plan-amount { font-family: var(--serif); font-size: 52px; line-height: 1; letter-spacing: -0.04em; }
+    .plan.mid .plan-amount { color: var(--white); }
+    .plan-per { font-size: 13px; color: var(--faint); margin-bottom: 28px; }
+    .plan.mid .plan-per { color: rgba(255,255,255,.35); }
+    .plan-divider { height: 1px; background: var(--rule); margin-bottom: 24px; }
+    .plan.mid .plan-divider { background: rgba(255,255,255,.1); }
+    .plan-items { list-style: none; margin-bottom: 28px; display: flex; flex-direction: column; gap: 10px; }
+    .plan-item { font-size: 13px; color: var(--mid); display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
+    .plan.mid .plan-item { color: rgba(255,255,255,.6); }
+    .plan-item-off { color: var(--rule); }
+    .plan.mid .plan-item-off { color: rgba(255,255,255,.15); }
+    .plan-item-off + span { color: var(--faint); }
+    .plan.mid .plan-item-off + span { color: rgba(255,255,255,.25); }
+    .plan-btn {
+      display: block; width: 100%; padding: 10px; text-align: center;
+      border: 1px solid var(--rule); border-radius: 6px;
+      font-size: 13px; font-weight: 500; font-family: var(--sans);
+      text-decoration: none; color: var(--black); background: transparent;
+      cursor: pointer; transition: all .15s;
+    }
+    .plan-btn:hover { background: var(--paper); }
+    .plan.mid .plan-btn { background: var(--white); color: var(--black); border-color: var(--white); }
+    .plan.mid .plan-btn:hover { background: var(--warm); }
+
+    /* ─── Final CTA ─── */
+    .final {
+      border-top: 1px solid var(--rule);
+      padding: 80px 40px;
+      max-width: 1160px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      align-items: center;
+    }
+    .final-h {
+      font-family: var(--serif); font-size: clamp(32px, 4vw, 52px);
+      line-height: 1.1; letter-spacing: -0.025em;
+    }
+    .final-h em { font-style: italic; color: var(--faint); }
+    .final-right { }
+    .final-p { font-size: 15px; color: var(--mid); line-height: 1.8; font-weight: 300; margin-bottom: 28px; }
+    .final-small { font-size: 12px; color: var(--faint); margin-top: 16px; line-height: 1.7; }
+
+    /* ─── Footer ─── */
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 24px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--faint); flex-wrap: wrap; gap: 12px;
+    }
+    footer a { color: var(--faint); text-decoration: none; }
+    footer a:hover { color: var(--mid); }
+    .footer-links { display: flex; gap: 20px; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 20px; }
+      .hero, .statement, .columns, .pricing, .final, .law-strip-inner { padding-left: 20px; padding-right: 20px; }
+      .hero-top { grid-template-columns: 1fr; gap: 40px; }
+      .columns { grid-template-columns: 1fr; gap: 40px; }
+      .col { border-right: none; margin-right: 0; padding-right: 0; padding-bottom: 40px; border-bottom: 1px solid var(--rule); }
+      .col:last-child { border-bottom: none; padding-bottom: 0; }
+      .law-strip-inner { grid-template-columns: 1fr; gap: 40px; }
+      .plans { grid-template-columns: 1fr; }
+      .pricing-header { flex-direction: column; gap: 8px; }
+      .pricing-note { text-align: left; }
+      .final { grid-template-columns: 1fr; gap: 40px; }
+      .nav-right .nav-link { display: none; }
+      footer { padding: 20px; }
+    }
+
+    /* ─── Animations ─── */
+    .fade-in { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
+    .visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="wordmark">
+    <span class="wordmark-dot"></span>Quitt
+  </a>
+  <div class="nav-right">
+    <a href="#wie" class="nav-link">Wie es funktioniert</a>
+    <a href="#preise" class="nav-link">Preise</a>
+    <a href="/app" class="nav-cta">App öffnen</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-top">
+    <h1 class="hero-h1">
+      Rechnungen.<br/>
+      <em>Endlich quitt.</em>
+    </h1>
+    <div class="hero-aside">
+      <p>
+        Für Selbstständige die keine Lust auf Buchhaltungssoftware haben —
+        aber trotzdem §14 UStG erfüllen müssen.
+        Rechnung diktieren, prüfen, raus. Das war's.
+      </p>
+      <div class="hero-cta-row">
+        <a href="/app" class="btn-fill">Kostenlos starten</a>
+        <a href="#preise" class="btn-ghost">Preise</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <span class="hero-meta">Keine Kreditkarte · Keine Installation · Läuft im Browser</span>
+    <div class="hero-tags">
+      <span class="tag">§14 UStG</span>
+      <span class="tag">§19 Kleinunternehmer</span>
+      <span class="tag">E-Rechnung 2027</span>
+      <span class="tag">Android App</span>
+      <span class="tag">DSGVO Frankfurt</span>
+    </div>
+  </div>
+</div>
+
+<!-- Statement -->
+<div class="statement">
+  <div class="statement-inner">
+    <p class="statement-text">
+      Das Finanzamt interessiert sich nicht dafür, dass du keine Zeit hattest.
+      <em>Quitt schon.</em>
+    </p>
+    <div class="statement-foot">
+      <div class="stat">
+        <div class="stat-n">10</div>
+        <div class="stat-l">§14 UStG Pflichtfelder —<br/>automatisch drin</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">2027</div>
+        <div class="stat-l">E-Rechnung Pflicht<br/>für alle DE B2B</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">~3s</div>
+        <div class="stat-l">Von Spracheingabe<br/>zur fertigen Rechnung</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">0 €</div>
+        <div class="stat-l">Zum Starten —<br/>für immer</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three columns -->
+<div class="columns" id="wie">
+  <div class="col fade-in">
+    <div class="col-num">01 —</div>
+    <h3>Diktieren.</h3>
+    <p>
+      "Rechnung an Müller GmbH, fünf Stunden Webdesign, neunzig Euro."
+      Quitt füllt alle Felder aus. Du prüfst — weil die App ehrlich genug ist,
+      dir zu sagen dass Sprache nicht perfekt ist.
+    </p>
+  </div>
+  <div class="col fade-in">
+    <div class="col-num">02 —</div>
+    <h3>Belege scannen.</h3>
+    <p>
+      Kassenbon fotografieren. KI erkennt Betrag, Datum, Kategorie.
+      Am Jahresende exportierst du alles als ZIP für deine Steuerberaterin.
+      Kein Schuhkarton mehr.
+    </p>
+    <span class="col-flag" style="background:var(--green-l);color:var(--green)">Pro</span>
+  </div>
+  <div class="col fade-in">
+    <div class="col-num">03 —</div>
+    <h3>2027 ist schon drin.</h3>
+    <p>
+      Ab 1. Januar 2027 müssen alle deutschen B2B-Rechnungen als
+      ZUGFeRD oder XRechnung laufen. Quitt macht das mit einem Klick —
+      auch wenn du heute noch nicht weißt was das bedeutet.
+    </p>
+    <span class="col-flag" style="background:#EEF2FB;color:var(--blue)">Pflicht ab 2027</span>
+  </div>
+</div>
+
+<!-- Law -->
+<div class="law-strip">
+  <div class="law-strip-inner">
+    <div class="fade-in">
+      <p class="law-h">Steuerrecht ist kein Hobby</p>
+      <h2 class="law-title">
+        Alles was das Finanzamt sehen will.
+        Nichts was du dir merken musst.
+      </h2>
+      <p class="law-body">
+        Quitt kennt alle zehn Pflichtangaben nach §14 UStG auswendig.
+        Wenn etwas fehlt, sagt die App es — bevor die Rechnung raus geht,
+        nicht danach.
+      </p>
+    </div>
+    <div class="law-items fade-in">
+      <div class="law-row">
+        <span class="law-row-label">§14 UStG Pflichtfelder</span>
+        <span class="law-row-val green">10 von 10</span>
+      </div>
+      <div class="law-row">
+        <span class="law-row-label">§19 Kleinunternehmer</span>
+        <span class="law-row-val green">Automatisch</span>
+      </div>
+      <div class="law-row">
+        <span class="law-row-label">MwSt 19% · 7% · 0%</span>
+        <span class="law-row-val green">Korrekt ausgewiesen</span>
+      </div>
+      <div class="law-row">
+        <span class="law-row-label">Fortlaufende Nummern</span>
+        <span class="law-row-val green">Lückenlos</span>
+      </div>
+      <div class="law-row">
+        <span class="law-row-label">E-Rechnung ZUGFeRD</span>
+        <span class="law-row-val green">Bereit</span>
+      </div>
+      <div class="law-row">
+        <span class="law-row-label">DATEV-Export</span>
+        <span class="law-row-val green">Pro</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pricing -->
+<div class="pricing" id="preise">
+  <div class="pricing-header">
+    <h2 class="pricing-h">Was es kostet.</h2>
+    <p class="pricing-note">Keine Vertragslaufzeit. Keine versteckten Kosten. Widerrufsrecht 14 Tage. Abrechnung über Stripe.</p>
+  </div>
+  <div class="plans">
+    <div class="plan fade-in">
+      <div class="plan-label">Free</div>
+      <div class="plan-price-row">
+        <span class="plan-currency">€</span>
+        <span class="plan-amount">0</span>
+      </div>
+      <div class="plan-per">für immer</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-items">
+        <li class="plan-item"><span>✓</span><span>3 Rechnungen / Monat</span></li>
+        <li class="plan-item"><span>✓</span><span>10 Belege gesamt</span></li>
+        <li class="plan-item"><span>✓</span><span>1 Kunde</span></li>
+        <li class="plan-item"><span>✓</span><span>§14 · §19 konform</span></li>
+        <li class="plan-item"><span>✓</span><span>Spracheingabe</span></li>
+        <li class="plan-item"><span class="plan-item-off">—</span><span>PDF-Export</span></li>
+        <li class="plan-item"><span class="plan-item-off">—</span><span>KI Beleg-Scan</span></li>
+      </ul>
+      <a href="/app" class="plan-btn">Kostenlos starten</a>
+    </div>
+    <div class="plan mid fade-in">
+      <div class="plan-label">Solo</div>
+      <div class="plan-price-row">
+        <span class="plan-currency">€</span>
+        <span class="plan-amount">6</span>
+      </div>
+      <div class="plan-per">pro Monat</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-items">
+        <li class="plan-item"><span>✓</span><span>Unbegrenzte Rechnungen</span></li>
+        <li class="plan-item"><span>✓</span><span>PDF mit Logo</span></li>
+        <li class="plan-item"><span>✓</span><span>Unbegrenzte Kunden</span></li>
+        <li class="plan-item"><span>✓</span><span>Cloud-Sync alle Geräte</span></li>
+        <li class="plan-item"><span>✓</span><span>E-Mail-Versand</span></li>
+        <li class="plan-item"><span>✓</span><span>Dashboard</span></li>
+        <li class="plan-item"><span class="plan-item-off">—</span><span>KI Beleg-Scan</span></li>
+      </ul>
+      <a href="/app?upgrade=solo" class="plan-btn">Solo wählen</a>
+    </div>
+    <div class="plan fade-in">
+      <div class="plan-label">Pro</div>
+      <div class="plan-price-row">
+        <span class="plan-currency">€</span>
+        <span class="plan-amount">12</span>
+      </div>
+      <div class="plan-per">pro Monat</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-items">
+        <li class="plan-item"><span>✓</span><span>Alles aus Solo</span></li>
+        <li class="plan-item"><span>✓</span><span>KI Beleg-Scan (OCR)</span></li>
+        <li class="plan-item"><span>✓</span><span>E-Rechnung ZUGFeRD + XRechnung</span></li>
+        <li class="plan-item"><span>✓</span><span>DATEV-Export</span></li>
+        <li class="plan-item"><span>✓</span><span>ZIP-Archiv für Steuerberaterin</span></li>
+        <li class="plan-item"><span>✓</span><span>Rechnungsvorlagen</span></li>
+        <li class="plan-item"><span>✓</span><span>Push-Benachrichtigungen</span></li>
+      </ul>
+      <a href="/app?upgrade=pro" class="plan-btn">Pro wählen</a>
+    </div>
+  </div>
+</div>
+
+<!-- Final CTA -->
+<div class="final">
+  <h2 class="final-h fade-in">
+    Erste Rechnung<br/>in drei Minuten.<br/><em>Versprochen.</em>
+  </h2>
+  <div class="final-right fade-in">
+    <p class="final-p">
+      Kein Onboarding. Keine Pflichtfelder die du nicht kennst.
+      Einfach öffnen, Name und Betrag eingeben, PDF laden.
+      Der Rest kommt wenn du ihn brauchst.
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="/app" class="btn-fill">App öffnen →</a>
+      <a href="mailto:hallo@quitt.app" class="btn-ghost">Frage stellen</a>
+    </div>
+    <p class="final-small">
+      Kostenlos bis 3 Rechnungen/Monat · Android Homescreen-App ·
+      Server in Frankfurt · Keine Steuerberatung
+    </p>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <a href="/" class="wordmark" style="font-size:16px">
+    <span class="wordmark-dot"></span>Quitt
+  </a>
+  <div class="footer-links">
+    <a href="/datenschutz">Datenschutz</a>
+    <a href="/impressum">Impressum</a>
+    <a href="/agb">AGB</a>
+    <a href="mailto:hallo@quitt.app">hallo@quitt.app</a>
+  </div>
+  <span>© 2026 Quitt</span>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+  document.querySelectorAll('.fade-in').forEach((el, i) => {
+    el.style.transitionDelay = (i % 3) * 80 + 'ms';
+    io.observe(el);
+  });
+</script>
+</body>
+</html>
